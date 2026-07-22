@@ -3,20 +3,40 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 
 export async function DELETE(req) {
-  const { id } = await req.json();
+  try {
+    const { id } = await req.json();
 
-  const client = await clientPromise;
-  const db = client.db("shortener");
+    console.log("DELETE ID:", id);
 
-  await db.collection("urls").deleteOne({
-    _id: new ObjectId(id),
-  });
+    const client = await clientPromise;
+    const db = client.db("shortener");
 
-  await db.collection("clicks").deleteMany({
-    urlId: new ObjectId(id),
-  });
+    const urlResult = await db.collection("urls").deleteOne({
+      _id: new ObjectId(id),
+    });
 
-  return NextResponse.json({
-    success: true,
-  });
+    const clickResult = await db.collection("clicks").deleteMany({
+      urlId: new ObjectId(id),
+    });
+
+    console.log("URL DELETE:", urlResult);
+    console.log("CLICK DELETE:", clickResult);
+
+    return NextResponse.json({
+      success: true,
+      urlDeleted: urlResult.deletedCount,
+      clicksDeleted: clickResult.deletedCount,
+    });
+
+  } catch (error) {
+    console.error("DELETE ERROR:", error);
+
+    return NextResponse.json(
+      {
+        success: false,
+        error: error.message,
+      },
+      { status: 500 }
+    );
+  }
 }
