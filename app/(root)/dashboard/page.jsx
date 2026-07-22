@@ -2,8 +2,12 @@ import clientPromise from "@/lib/mongodb";
 import DashboardActions from "./DashboardActions";
 
 export default async function Dashboard() {
+
   const client = await clientPromise;
   const db = client.db("shortener");
+
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://rrshotly.com";
+
 
   const urls = await db
     .collection("urls")
@@ -11,12 +15,17 @@ export default async function Dashboard() {
     .sort({ createdAt: -1 })
     .toArray();
 
+
   const clicks = await db
     .collection("clicks")
     .find({})
     .sort({ createdAt: -1 })
     .limit(20)
     .toArray();
+
+    // Console
+console.log("URL DATA:", urls);
+console.log("CLICK DATA:", clicks);
 
 
   const totalClicks = urls.reduce(
@@ -40,6 +49,7 @@ export default async function Dashboard() {
 
         <div className="grid md:grid-cols-3 gap-6 mb-8">
 
+
           <div className="bg-white rounded-2xl shadow p-6">
             <p className="text-gray-500">
               Total Links
@@ -49,6 +59,7 @@ export default async function Dashboard() {
               {urls.length}
             </h2>
           </div>
+
 
 
           <div className="bg-white rounded-2xl shadow p-6">
@@ -62,6 +73,7 @@ export default async function Dashboard() {
           </div>
 
 
+
           <div className="bg-white rounded-2xl shadow p-6">
             <p className="text-gray-500">
               Visitors
@@ -72,11 +84,15 @@ export default async function Dashboard() {
             </h2>
           </div>
 
+
         </div>
 
 
 
+
+
         {/* Short Links */}
+
 
         <section className="bg-white rounded-2xl shadow p-6">
 
@@ -86,14 +102,18 @@ export default async function Dashboard() {
           </h2>
 
 
+
           {urls.map((url)=>(
+
 
             <div
               key={url._id.toString()}
               className="border rounded-xl p-5 mb-4"
             >
 
+
               <div className="flex flex-col md:flex-row justify-between gap-5">
+
 
 
                 <div>
@@ -105,37 +125,65 @@ export default async function Dashboard() {
                   </p>
 
 
-                  <p className="text-blue-600 break-all">
-                    http://localhost:3000/{url.shortCode}
-                  </p>
+
+                  <a
+                    href={`${baseUrl}/${url.shortCode}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-600 underline break-all"
+                  >
+                    {baseUrl}/{url.shortCode}
+                  </a>
 
 
-                  <p className="break-all mt-2">
-                    <b>Original:</b>
+
+                  <p className="break-all mt-3">
+
+                    <b>
+                      Original:
+                    </b>
+
                     <br />
+
                     {url.originalUrl}
+
                   </p>
+
+
 
 
                   <p className="mt-2">
+
                     👆 Clicks:
+
                     {" "}
+
                     <b>
                       {url.clicks || 0}
                     </b>
+
                   </p>
+
+
 
 
                   <p className="text-sm text-gray-500">
+
                     Created:
+
                     {" "}
+
                     {new Date(
                       url.createdAt
                     ).toLocaleString()}
+
                   </p>
 
 
+
                 </div>
+
+
 
 
 
@@ -148,12 +196,15 @@ export default async function Dashboard() {
                 </div>
 
 
+
               </div>
 
 
             </div>
 
+
           ))}
+
 
 
         </section>
@@ -161,10 +212,14 @@ export default async function Dashboard() {
 
 
 
+
+
         {/* Click History */}
 
 
+
         <section className="bg-white rounded-2xl shadow p-6 mt-8">
+
 
 
           <h2 className="text-2xl font-bold mb-6">
@@ -173,18 +228,25 @@ export default async function Dashboard() {
 
 
 
+
           {clicks.map((click)=>(
+
+
 
             <div
               key={click._id.toString()}
               className="border-b py-4"
             >
 
+
+
               <p>
                 🌐 IP:
                 {" "}
                 {click.ip || "Unknown"}
               </p>
+
+
 
 
               <p>
@@ -194,6 +256,8 @@ export default async function Dashboard() {
               </p>
 
 
+
+
               <p>
                 🔗 Referrer:
                 {" "}
@@ -201,24 +265,36 @@ export default async function Dashboard() {
               </p>
 
 
+
+
               <p className="text-gray-500 text-sm">
+
                 🕒
+
                 {" "}
+
                 {new Date(
                   click.createdAt
                 ).toLocaleString()}
+
               </p>
+
 
 
             </div>
 
+
+
           ))}
+
 
 
         </section>
 
 
+
       </div>
+
 
     </main>
   );
