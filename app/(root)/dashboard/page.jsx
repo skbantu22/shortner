@@ -1,37 +1,133 @@
 import clientPromise from "@/lib/mongodb";
 import DashboardActions from "./DashboardActions";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+
 export default async function Dashboard() {
 
   const client = await clientPromise;
   const db = client.db("shortener");
 
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://rrshotly.com";
+
+  // ============================
+  // VPS DEBUG
+  // ============================
+
+  console.log("========== DATABASE DEBUG ==========");
+
+  console.log(
+    "DATABASE NAME:",
+    db.databaseName
+  );
+
+
+  const collections = await db
+    .listCollections()
+    .toArray();
+
+
+  console.log(
+    "COLLECTIONS:",
+    collections.map(
+      (c) => c.name
+    )
+  );
+
+
+  const urlCount = await db
+    .collection("urls")
+    .countDocuments();
+
+
+  const clickCount = await db
+    .collection("clicks")
+    .countDocuments();
+
+
+  console.log(
+    "URL COUNT:",
+    urlCount
+  );
+
+
+  console.log(
+    "CLICK COUNT:",
+    clickCount
+  );
+
+
+  const sampleUrls = await db
+    .collection("urls")
+    .find({})
+    .limit(3)
+    .toArray();
+
+
+  console.log(
+    "SAMPLE URLS:",
+    sampleUrls
+  );
+
+
+  console.log(
+    "==================================="
+  );
+
+
+
+  // ============================
+  // DATA LOAD
+  // ============================
+
+
+  const baseUrl =
+    process.env.NEXT_PUBLIC_BASE_URL ||
+    "https://rrshotly.com";
+
 
 
   const urls = await db
     .collection("urls")
     .find({})
-    .sort({ createdAt: -1 })
+    .sort({
+      createdAt: -1
+    })
     .toArray();
+
 
 
   const clicks = await db
     .collection("clicks")
     .find({})
-    .sort({ createdAt: -1 })
+    .sort({
+      createdAt: -1
+    })
     .limit(20)
     .toArray();
 
-    // Console
-console.log("URL DATA:", urls);
-console.log("CLICK DATA:", clicks);
+
+
+  console.log(
+    "FINAL URL LENGTH:",
+    urls.length
+  );
+
+
+  console.log(
+    "FINAL CLICK LENGTH:",
+    clicks.length
+  );
+
 
 
   const totalClicks = urls.reduce(
-    (total, url) => total + (url.clicks || 0),
+    (total, url) =>
+      total + (url.clicks || 0),
     0
   );
+
 
 
   return (
@@ -44,8 +140,6 @@ console.log("CLICK DATA:", clicks);
           📊 URL Shortener Dashboard
         </h1>
 
-
-        {/* Stats */}
 
         <div className="grid md:grid-cols-3 gap-6 mb-8">
 
@@ -75,6 +169,7 @@ console.log("CLICK DATA:", clicks);
 
 
           <div className="bg-white rounded-2xl shadow p-6">
+
             <p className="text-gray-500">
               Visitors
             </p>
@@ -82,16 +177,12 @@ console.log("CLICK DATA:", clicks);
             <h2 className="text-4xl font-bold">
               {clicks.length}
             </h2>
+
           </div>
 
 
         </div>
 
-
-
-
-
-        {/* Short Links */}
 
 
         <section className="bg-white rounded-2xl shadow p-6">
@@ -105,15 +196,12 @@ console.log("CLICK DATA:", clicks);
 
           {urls.map((url)=>(
 
-
             <div
               key={url._id.toString()}
               className="border rounded-xl p-5 mb-4"
             >
 
-
               <div className="flex flex-col md:flex-row justify-between gap-5">
-
 
 
                 <div>
@@ -125,7 +213,6 @@ console.log("CLICK DATA:", clicks);
                   </p>
 
 
-
                   <a
                     href={`${baseUrl}/${url.shortCode}`}
                     target="_blank"
@@ -134,7 +221,6 @@ console.log("CLICK DATA:", clicks);
                   >
                     {baseUrl}/{url.shortCode}
                   </a>
-
 
 
                   <p className="break-all mt-3">
@@ -150,14 +236,10 @@ console.log("CLICK DATA:", clicks);
                   </p>
 
 
-
-
                   <p className="mt-2">
 
                     👆 Clicks:
-
                     {" "}
-
                     <b>
                       {url.clicks || 0}
                     </b>
@@ -165,12 +247,9 @@ console.log("CLICK DATA:", clicks);
                   </p>
 
 
-
-
                   <p className="text-sm text-gray-500">
 
                     Created:
-
                     {" "}
 
                     {new Date(
@@ -180,11 +259,7 @@ console.log("CLICK DATA:", clicks);
                   </p>
 
 
-
                 </div>
-
-
-
 
 
                 <div>
@@ -196,30 +271,18 @@ console.log("CLICK DATA:", clicks);
                 </div>
 
 
-
               </div>
-
 
             </div>
 
-
           ))}
-
 
 
         </section>
 
 
 
-
-
-
-        {/* Click History */}
-
-
-
         <section className="bg-white rounded-2xl shadow p-6 mt-8">
-
 
 
           <h2 className="text-2xl font-bold mb-6">
@@ -227,51 +290,31 @@ console.log("CLICK DATA:", clicks);
           </h2>
 
 
-
-
           {clicks.map((click)=>(
-
-
 
             <div
               key={click._id.toString()}
               className="border-b py-4"
             >
 
-
-
               <p>
-                🌐 IP:
-                {" "}
-                {click.ip || "Unknown"}
+                🌐 IP: {click.ip || "Unknown"}
               </p>
 
 
-
-
               <p>
-                💻 Browser:
-                {" "}
-                {click.userAgent || "Unknown"}
+                💻 Browser: {click.userAgent || "Unknown"}
               </p>
 
 
-
-
               <p>
-                🔗 Referrer:
-                {" "}
-                {click.referrer || "Direct"}
+                🔗 Referrer: {click.referrer || "Direct"}
               </p>
-
-
 
 
               <p className="text-gray-500 text-sm">
 
-                🕒
-
-                {" "}
+                🕒{" "}
 
                 {new Date(
                   click.createdAt
@@ -280,21 +323,15 @@ console.log("CLICK DATA:", clicks);
               </p>
 
 
-
             </div>
 
-
-
           ))}
-
 
 
         </section>
 
 
-
       </div>
-
 
     </main>
   );
